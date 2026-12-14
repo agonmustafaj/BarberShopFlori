@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { craftFrames, navLinks, services } from "@/lib/content";
+import { galleryGroups, gallerySets, navLinks, services } from "@/lib/content";
 import { WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 
@@ -19,6 +19,10 @@ export function Site() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [ready, setReady] = useState(false);
+  const [galleryGroup, setGalleryGroup] = useState(0);
+  const [craftDot, setCraftDot] = useState(0);
+  const craftRowRef = useRef<HTMLDivElement>(null);
+  const galleryTouch = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -206,45 +210,6 @@ export function Site() {
       );
     }, root);
 
-    const track = root.querySelector<HTMLElement>("[data-craft-track]");
-    let dragging = false;
-    let dragStartX = 0;
-    let dragStartScroll = 0;
-    const onTrackDown = (event: PointerEvent) => {
-      if (!track || event.pointerType !== "mouse" || event.button !== 0) return;
-      dragging = true;
-      dragStartX = event.clientX;
-      dragStartScroll = track.scrollLeft;
-      track.classList.add("is-dragging");
-      track.setPointerCapture(event.pointerId);
-    };
-    const onTrackMove = (event: PointerEvent) => {
-      if (!track || !dragging) return;
-      track.scrollLeft = dragStartScroll - (event.clientX - dragStartX);
-    };
-    const onTrackUp = () => {
-      if (!track) return;
-      dragging = false;
-      track.classList.remove("is-dragging");
-    };
-    const onTrackScroll = () => {
-      if (!track || reduced) return;
-      const mid = track.scrollLeft + track.clientWidth / 2;
-        track.querySelectorAll<HTMLElement>(".craft-card, .craft-video-card").forEach((card) => {
-          const center = card.offsetLeft + card.offsetWidth / 2;
-          const shift = Math.max(-8, Math.min(8, (mid - center) * 0.02));
-          card.style.transform = `translate3d(${shift}px, 0, 0)`;
-        });
-    };
-    if (track) {
-      track.addEventListener("pointerdown", onTrackDown);
-      track.addEventListener("pointermove", onTrackMove);
-      track.addEventListener("pointerup", onTrackUp);
-      track.addEventListener("pointercancel", onTrackUp);
-      track.addEventListener("scroll", onTrackScroll, { passive: true });
-      onTrackScroll();
-    }
-
     const cursor = root.querySelector<HTMLElement>("[data-cursor]");
     const onMove = (event: PointerEvent) => {
       if (!cursor) return;
@@ -311,13 +276,6 @@ export function Site() {
         el.removeEventListener("pointermove", magnetMove);
         el.removeEventListener("pointerleave", magnetLeave);
       });
-      if (track) {
-        track.removeEventListener("pointerdown", onTrackDown);
-        track.removeEventListener("pointermove", onTrackMove);
-        track.removeEventListener("pointerup", onTrackUp);
-        track.removeEventListener("pointercancel", onTrackUp);
-        track.removeEventListener("scroll", onTrackScroll);
-      }
       if (ticker) gsap.ticker.remove(ticker);
       lenis?.destroy();
       document.body.classList.remove("is-locked");
@@ -332,14 +290,25 @@ export function Site() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const scrollGallery = (direction: -1 | 1) => {
-    const track = rootRef.current?.querySelector<HTMLElement>("[data-craft-track]");
-    if (!track) return;
-    const cards = Array.from(track.querySelectorAll<HTMLElement>(".craft-card, .craft-video-card"));
-    const current = cards.findIndex((card) => card.offsetLeft >= track.scrollLeft - 8);
-    const next = cards[Math.max(0, Math.min(cards.length - 1, (current < 0 ? 0 : current) + direction))];
-    if (!next) return;
-    track.scrollTo({ left: Math.max(0, next.offsetLeft - 24), behavior: "smooth" });
+  const craftCards = galleryGroups.flatMap((group) =>
+    group.items.map((item) => ({ group: group.label, item })),
+  );
+  const craftPages = Math.max(1, Math.ceil(craftCards.length / 5));
+  const activeGroup = gallerySets[galleryGroup];
+
+  const scrollCraft = (direction: -1 | 1) => {
+    const row = craftRowRef.current;
+    if (!row) return;
+    row.scrollBy({ left: direction * row.clientWidth, behavior: "smooth" });
+  };
+
+  const stepGallery = (direction: -1 | 1) => {
+    setGalleryGroup((current) => {
+      const next = current + direction;
+      if (next < 0) return gallerySets.length - 1;
+      if (next >= gallerySets.length) return 0;
+      return next;
+    });
   };
 
   return (
@@ -512,81 +481,119 @@ export function Site() {
             <div className="craft-copy">
               <p className="eyebrow">Mjeshtria</p>
               <h2>
-                Dora ndalet
-                <span>te detaji.</span>
+                Prerje moderne,
+                <span>stil i personalizuar.</span>
               </h2>
+            </div>
+            <div className="craft-side">
               <p>
-                Florent Pergjokaj e ndjek formën, fade-in dhe përfundimin derisa prerja të
-                qëndrojë e qetë. Pamjet më poshtë janë nga karrigia.
+                Nga fade klasike te stilet më moderne, çdo prerje realizohet me precizion
+                dhe përkushtim.
               </p>
+              <div className="craft-arrows">
+                <button type="button" onClick={() => scrollCraft(-1)} aria-label="Prerjet e mëparshme">
+                  ‹
+                </button>
+                <button type="button" onClick={() => scrollCraft(1)} aria-label="Prerjet e radhës">
+                  ›
+                </button>
+              </div>
             </div>
-            <ol className="craft-notes">
-              <li>
-                <span>01</span>
-                <strong>Forma</strong>
-                <em>Linja e prerjes, e ndjekur nga afër.</em>
-              </li>
-              <li>
-                <span>02</span>
-                <strong>Fade</strong>
-                <em>Kalimi, i pastër dhe i barabartë.</em>
-              </li>
-              <li>
-                <span>03</span>
-                <strong>Përfundimi</strong>
-                <em>Pamja e fundit, para se klienti të ngrihet.</em>
-              </li>
-            </ol>
           </div>
-          <div className="craft-gallery">
-            <button className="craft-arrow craft-arrow-prev" type="button" onClick={() => scrollGallery(-1)} aria-label="Fotot e mëparshme">
-              ‹
-            </button>
-            <div className="craft-track" data-craft-track>
-            {craftFrames.slice(0, 2).map((frame) => (
-              <figure className="craft-card" key={frame.src}>
-                <Image
-                  src={frame.src}
-                  alt={frame.alt}
-                  width={frame.width}
-                  height={frame.height}
-                  sizes="(max-width: 900px) 78vw, 360px"
-                  className="craft-photo"
-                  loading="eager"
-                />
-                <figcaption>{frame.caption}</figcaption>
+          <div
+            className="craft-row"
+            ref={craftRowRef}
+            onScroll={(event) => {
+              const row = event.currentTarget;
+              const max = row.scrollWidth - row.clientWidth;
+              const page = max <= 0 ? 0 : Math.round((row.scrollLeft / max) * (craftPages - 1));
+              setCraftDot(page);
+            }}
+          >
+            {craftCards.map(({ group, item }) => (
+              <figure className="craft-tile" key={`${group}-${"kind" in item ? item.src : item.src}`}>
+                {"kind" in item ? (
+                  <video
+                    muted
+                    loop
+                    playsInline
+                    autoPlay
+                    poster={item.poster}
+                    aria-label={item.alt}
+                  >
+                    <source src={item.src} type="video/mp4" />
+                  </video>
+                ) : (
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    width={item.width}
+                    height={item.height}
+                    sizes="(max-width: 900px) 46vw, 18vw"
+                    loading="eager"
+                  />
+                )}
+                <figcaption>{group}</figcaption>
               </figure>
             ))}
-            <figure className="craft-video-card">
-              <video
-                muted
-                loop
-                playsInline
-                autoPlay
-                preload="none"
-                poster="/media/craft-poster.jpg"
-                aria-label="Prerje e përfunduar në karrigen e Barber Shop Flori"
-              >
-                <source src="/media/craft-loop.mp4" type="video/mp4" />
-              </video>
-              <figcaption>Në karrige</figcaption>
-            </figure>
-            {craftFrames.slice(2).map((frame) => (
-              <figure className="craft-card" key={frame.src}>
-                <Image
-                  src={frame.src}
-                  alt={frame.alt}
-                  width={frame.width}
-                  height={frame.height}
-                  sizes="(max-width: 900px) 78vw, 360px"
-                  className="craft-photo"
-                  loading="eager"
-                />
-                <figcaption>{frame.caption}</figcaption>
-              </figure>
+          </div>
+          <div className="craft-dots" aria-hidden="true">
+            {Array.from({ length: craftPages }, (_, index) => (
+              <i key={index} className={index === craftDot ? "is-active" : undefined} />
             ))}
-            </div>
-            <button className="craft-arrow craft-arrow-next" type="button" onClick={() => scrollGallery(1)} aria-label="Fotot e radhës">
+          </div>
+        </section>
+
+        <section className="lookbook" id="gallery">
+          <div className="lookbook-copy">
+            <p className="eyebrow">Galeria</p>
+            <h2>
+              Çdo prerje ka
+              <span>historinë e vet.</span>
+            </h2>
+            <p>
+              Një përzgjedhje e punës sonë, ku mund të shihni detajet dhe stilin që na
+              dallon. Çdo grup është i një personi.
+            </p>
+            <p className="lookbook-person">{activeGroup.label}</p>
+          </div>
+          <div
+            className={`look-collage look-collage-${activeGroup.items.length}`}
+            onPointerDown={(event) => {
+              galleryTouch.current = { x: event.clientX, y: event.clientY };
+            }}
+            onPointerUp={(event) => {
+              const start = galleryTouch.current;
+              galleryTouch.current = null;
+              if (!start) return;
+              const dx = event.clientX - start.x;
+              const dy = event.clientY - start.y;
+              if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy)) return;
+              stepGallery(dx < 0 ? 1 : -1);
+            }}
+          >
+            {activeGroup.items.map((entry) => {
+              const item = entry.item;
+              return (
+                <figure className="look-tile" key={`${entry.person}-${"kind" in item ? item.src : item.src}`}>
+                  {"kind" in item ? (
+                    <video muted loop playsInline autoPlay poster={item.poster} aria-label={item.alt}>
+                      <source src={item.src} type="video/mp4" />
+                    </video>
+                  ) : (
+                    <Image
+                      src={item.src}
+                      alt={item.alt}
+                      width={item.width}
+                      height={item.height}
+                      sizes="(max-width: 900px) 100vw, 42vw"
+                      loading="eager"
+                    />
+                  )}
+                </figure>
+              );
+            })}
+            <button className="look-next" type="button" onClick={() => stepGallery(1)} aria-label="Personi tjetër">
               ›
             </button>
           </div>

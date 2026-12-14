@@ -144,10 +144,57 @@ export const craftFrames = [
   },
 ] as const;
 
+export const galleryGroups = [
+  {
+    id: "mullet",
+    label: "Mullet",
+    items: [
+      craftFrames[0],
+      craftFrames[1],
+      {
+        kind: "video" as const,
+        src: "/media/craft-loop.mp4",
+        poster: "/media/craft-poster.jpg",
+        alt: "Prerje e përfunduar në karrigen e Barber Shop Flori",
+        caption: "Në karrige",
+      },
+    ],
+  },
+  { id: "texture", label: "Teksturë", items: [craftFrames[2]] },
+  { id: "fade", label: "Fade", items: [craftFrames[3]] },
+  { id: "detail", label: "Detaj", items: [craftFrames[4]] },
+  { id: "line", label: "Linjë", items: [craftFrames[5]] },
+  { id: "shape", label: "Formë", items: [craftFrames[6]] },
+  { id: "result", label: "Rezultat", items: [craftFrames[7]] },
+  { id: "cut", label: "Prerje", items: [craftFrames[8]] },
+  { id: "beard", label: "Mjekër", items: [craftFrames[9]] },
+  {
+    id: "florent",
+    label: "Florent",
+    items: [craftFrames[10], craftFrames[11], craftFrames[12], craftFrames[13]],
+  },
+] as const;
+
+const galleryPool = galleryGroups.flatMap((group) =>
+  group.items.map((item) => ({ person: group.label, item })),
+);
+
+export const gallerySets = galleryGroups.map((group, groupIndex) => {
+  const own = group.items.map((item) => ({ person: group.label, item }));
+  const rest = galleryPool.filter((entry) => entry.person !== group.label);
+  const start = groupIndex % Math.max(rest.length, 1);
+  const filled = [...own];
+  for (let i = 0; filled.length < 6 && rest.length > 0; i += 1) {
+    filled.push(rest[(start + i) % rest.length]);
+  }
+  return { id: group.id, label: group.label, items: filled.slice(0, 6) };
+});
+
 export const navLinks = [
   { href: "#introduction", label: "Studio" },
   { href: "#services", label: "Shërbimet" },
   { href: "#craft", label: "Mjeshtria" },
+  { href: "#gallery", label: "Galeria" },
   { href: "#experience", label: "Përvoja" },
   { href: "#book", label: "Rezervo" },
   { href: "#visit", label: "Harta" },
