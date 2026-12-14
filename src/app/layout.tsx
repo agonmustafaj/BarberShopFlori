@@ -18,17 +18,64 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const title = "Barber Shop Flori | Florent Pergjokaj";
+const siteUrl = "https://barber-shop-flori.vercel.app";
+const title = "Barber Shop Flori | Berber në Klinë";
 const description =
-  "Zbulo Barber Shop Flori, kujdes profesional dhe prerje flokësh nga Florent Pergjokaj. Na kontakto në WhatsApp për të rezervuar terminin.";
+  "Barber Shop Flori në Klinë, me Florent Pergjokaj. Prerje flokësh, fade dhe formësim mjekre. Rezervo terminin në WhatsApp.";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "HairSalon",
+  name: "Barber Shop Flori",
+  url: siteUrl,
+  image: `${siteUrl}/opengraph-image.jpg`,
+  description,
+  telephone: "+38349852323",
+  founder: {
+    "@type": "Person",
+    name: "Florent Pergjokaj",
+  },
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Klinë",
+    addressRegion: "Komuna e Klinës",
+    addressCountry: "XK",
+  },
+  areaServed: {
+    "@type": "City",
+    name: "Klinë",
+  },
+  sameAs: ["https://www.instagram.com/barbershop.flori/"],
+  hasMap: "https://www.google.com/maps/search/?api=1&query=Barber+Shop+Flori",
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: 42.619091844371106,
+    longitude: 20.570667590050967,
+  },
+};
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title,
   description,
   applicationName: "Barber Shop Flori",
+  alternates: {
+    canonical: "/",
+  },
+  keywords: [
+    "Barber Shop Flori",
+    "Florent Pergjokaj",
+    "berber",
+    "prerje flokësh",
+    "fade",
+    "mjekër",
+    "berber Klinë",
+    "barber Klinë",
+  ],
   openGraph: {
     title,
     description,
+    url: "/",
     type: "website",
     locale: "sq_AL",
     siteName: "Barber Shop Flori",
@@ -51,7 +98,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="sq" className={`${cormorant.variable} ${manrope.variable}`}>
-      <body>{children}</body>
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

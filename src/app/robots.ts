@@ -6,5 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
+    sitemap: "https://barber-shop-flori.vercel.app/sitemap.xml",
+    host: "https://barber-shop-flori.vercel.app",
   };
 }

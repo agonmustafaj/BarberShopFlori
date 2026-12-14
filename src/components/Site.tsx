@@ -421,9 +421,12 @@ export function Site() {
               Arti i kujdesit
             </p>
             <h1>
-              {HEADLINE.map((line) => (
+              {HEADLINE.map((line, index) => (
                 <span className="hero-line" data-hero-line key={line}>
-                  <span>{line}</span>
+                  <span>
+                    {line}
+                    {index < HEADLINE.length - 1 ? " " : ""}
+                  </span>
                 </span>
               ))}
             </h1>
@@ -682,6 +685,7 @@ export function Site() {
           <div className="visit-copy">
             <p className="eyebrow">Vendndodhja</p>
             <h2>Barber Shop Flori</h2>
+            <p>Klinë</p>
             <a
               className="text-link"
               href="https://www.google.com/maps/search/?api=1&query=Barber+Shop+Flori"
