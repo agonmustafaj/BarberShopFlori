@@ -1123,6 +1123,11 @@ h1 {
     aspect-ratio: 16 / 10;
   }
 
+  .look-tile:nth-child(1) img,
+  .look-tile:nth-child(1) video {
+    object-position: center 46%;
+  }
+
   .craft {
     padding-bottom: 108px;
   }
