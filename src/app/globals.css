@@ -464,7 +464,15 @@ h1 {
 }
 
 .intro-photo {
-  min-height: 78vh;
+  min-height: 0;
+}
+
+.full-photo,
+.service-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 .intro-copy h2,
@@ -492,8 +500,8 @@ h1 {
 
 .intro-portrait img {
   width: 132px;
-  height: 168px;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
 }
 
 .intro-portrait p {
@@ -535,23 +543,24 @@ h1 {
 
 .service-card {
   display: grid;
-  grid-template-rows: 280px auto;
+  grid-template-rows: auto auto;
   background: var(--obsidian);
   border: 1px solid var(--line);
 }
 
-.service-card:nth-child(1),
-.service-card:nth-child(4) {
-  grid-template-rows: 360px auto;
+.service-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.35s ease;
 }
 
-.service-media img,
-.service-card:hover .service-media img {
-  transition: transform 0.7s ease;
-}
-
-.service-card:hover .service-media img {
-  transform: scale(1.05);
+.service-card:hover .service-video,
+.service-video.is-playing {
+  opacity: 1;
 }
 
 .service-body {
@@ -593,10 +602,8 @@ h1 {
 }
 
 .craft {
-  min-height: 100svh;
-  padding: 110px 0 48px;
+  padding: 96px 0 140px;
   background: var(--obsidian);
-  overflow: hidden;
 }
 
 .craft-intro {
@@ -660,35 +667,83 @@ h1 {
   font-size: 14px;
 }
 
+.craft-gallery {
+  position: relative;
+}
+
 .craft-track {
   display: flex;
   gap: 18px;
   padding: 0 6vw 12px;
-  width: max-content;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 6vw;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(194, 164, 119, 0.45) transparent;
+}
+
+.craft-track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.craft-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: rgba(16, 16, 16, 0.82);
+  color: var(--ivory);
+  font-size: 28px;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.craft-arrow-prev {
+  left: 18px;
+}
+
+.craft-arrow-next {
+  right: 18px;
 }
 
 .craft-card,
 .craft-video-card {
-  width: min(28vw, 340px);
-  height: 62vh;
+  width: auto;
+  height: auto;
   flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-snap-align: start;
+  background: transparent;
 }
 
-.craft-card img,
+.craft-photo,
 .craft-video-card video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  display: block;
+  width: auto;
+  height: 420px;
+  max-width: none;
+  object-fit: contain;
+  background: #0c0c0c;
 }
 
 .craft-card figcaption,
 .craft-video-card figcaption {
-  position: absolute;
-  left: 16px;
-  bottom: 14px;
+  position: static;
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+  color: rgba(233, 226, 214, 0.78);
 }
 
 .experience {
@@ -709,6 +764,13 @@ h1 {
 .experience-stage {
   position: relative;
   min-height: 78vh;
+}
+
+.experience-side .full-photo,
+.experience-inset .full-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .experience-main {
@@ -896,7 +958,11 @@ h1 {
   .service-card,
   .service-card:nth-child(1),
   .service-card:nth-child(4) {
-    grid-template-rows: 260px auto;
+    grid-template-rows: auto auto;
+  }
+
+  .craft-arrow {
+    display: none;
   }
 
   .craft {
@@ -910,19 +976,20 @@ h1 {
   }
 
   .craft-track {
-    width: auto;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
     padding: 0 6vw 24px;
     scroll-padding-left: 6vw;
-    -webkit-overflow-scrolling: touch;
   }
 
-  .craft-card,
-  .craft-video-card {
-    width: 78vw;
-    height: 68vh;
-    scroll-snap-align: start;
+  .craft-photo,
+  .craft-video-card video {
+    width: auto;
+    height: auto;
+    max-width: 78vw;
+    max-height: 380px;
+  }
+
+  .craft {
+    padding-bottom: 108px;
   }
 
   .experience-stage {
@@ -987,7 +1054,20 @@ h1 {
   }
 }
 
+@media (pointer: coarse) {
+  .service-video {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .service-video {
+    display: none;
+  }
+
+  .craft-track {
+    scroll-behavior: auto;
+  }
   html {
     scroll-behavior: auto;
   }

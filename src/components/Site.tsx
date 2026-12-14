@@ -26,7 +26,6 @@ export function Site() {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(pointer: fine)").matches;
-    const desktop = window.matchMedia("(min-width: 960px)").matches;
     document.documentElement.classList.toggle("reduced-motion", reduced);
     document.documentElement.classList.toggle("has-cursor", finePointer && !reduced);
 
@@ -190,25 +189,6 @@ export function Site() {
         });
       });
 
-      const craft = root.querySelector<HTMLElement>("[data-craft]");
-      const track = root.querySelector<HTMLElement>("[data-craft-track]");
-      if (craft && track && desktop) {
-        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
-        gsap.to(track, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: craft,
-            start: "top top",
-            end: () => `+=${distance() + window.innerHeight * 0.35}`,
-            pin: true,
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-            anticipatePin: 1,
-          },
-        });
-      }
-
       gsap.fromTo(
         "[data-service]",
         { autoAlpha: 0, y: 40 },
@@ -225,6 +205,45 @@ export function Site() {
         },
       );
     }, root);
+
+    const track = root.querySelector<HTMLElement>("[data-craft-track]");
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    const onTrackDown = (event: PointerEvent) => {
+      if (!track || event.pointerType !== "mouse" || event.button !== 0) return;
+      dragging = true;
+      dragStartX = event.clientX;
+      dragStartScroll = track.scrollLeft;
+      track.classList.add("is-dragging");
+      track.setPointerCapture(event.pointerId);
+    };
+    const onTrackMove = (event: PointerEvent) => {
+      if (!track || !dragging) return;
+      track.scrollLeft = dragStartScroll - (event.clientX - dragStartX);
+    };
+    const onTrackUp = () => {
+      if (!track) return;
+      dragging = false;
+      track.classList.remove("is-dragging");
+    };
+    const onTrackScroll = () => {
+      if (!track || reduced) return;
+      const mid = track.scrollLeft + track.clientWidth / 2;
+        track.querySelectorAll<HTMLElement>(".craft-card, .craft-video-card").forEach((card) => {
+          const center = card.offsetLeft + card.offsetWidth / 2;
+          const shift = Math.max(-8, Math.min(8, (mid - center) * 0.02));
+          card.style.transform = `translate3d(${shift}px, 0, 0)`;
+        });
+    };
+    if (track) {
+      track.addEventListener("pointerdown", onTrackDown);
+      track.addEventListener("pointermove", onTrackMove);
+      track.addEventListener("pointerup", onTrackUp);
+      track.addEventListener("pointercancel", onTrackUp);
+      track.addEventListener("scroll", onTrackScroll, { passive: true });
+      onTrackScroll();
+    }
 
     const cursor = root.querySelector<HTMLElement>("[data-cursor]");
     const onMove = (event: PointerEvent) => {
@@ -292,6 +311,13 @@ export function Site() {
         el.removeEventListener("pointermove", magnetMove);
         el.removeEventListener("pointerleave", magnetLeave);
       });
+      if (track) {
+        track.removeEventListener("pointerdown", onTrackDown);
+        track.removeEventListener("pointermove", onTrackMove);
+        track.removeEventListener("pointerup", onTrackUp);
+        track.removeEventListener("pointercancel", onTrackUp);
+        track.removeEventListener("scroll", onTrackScroll);
+      }
       if (ticker) gsap.ticker.remove(ticker);
       lenis?.destroy();
       document.body.classList.remove("is-locked");
@@ -304,6 +330,16 @@ export function Site() {
 
   const scrollTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const scrollGallery = (direction: -1 | 1) => {
+    const track = rootRef.current?.querySelector<HTMLElement>("[data-craft-track]");
+    if (!track) return;
+    const cards = Array.from(track.querySelectorAll<HTMLElement>(".craft-card, .craft-video-card"));
+    const current = cards.findIndex((card) => card.offsetLeft >= track.scrollLeft - 8);
+    const next = cards[Math.max(0, Math.min(cards.length - 1, (current < 0 ? 0 : current) + direction))];
+    if (!next) return;
+    track.scrollTo({ left: Math.max(0, next.offsetLeft - 24), behavior: "smooth" });
   };
 
   return (
@@ -413,9 +449,10 @@ export function Site() {
             <Image
               src="/media/photo-03.webp"
               alt="Florent Pergjokaj duke prerë flokët në Barber Shop Flori"
-              fill
+              width={734}
+              height={1400}
               sizes="(max-width: 900px) 100vw, 52vw"
-              className="cover"
+              className="full-photo"
             />
           </div>
           <div className="intro-copy">
@@ -428,13 +465,14 @@ export function Site() {
               formësuara me kujdes, fokusi është te stili personal, cilësia dhe vëmendja ndaj detajit.
             </p>
             <div className="intro-portrait" data-reveal>
-              <Image
-                src="/media/photo-11.webp"
-                alt="Portret i Florent Pergjokaj"
-                width={420}
-                height={560}
-                sizes="(max-width: 900px) 46vw, 180px"
-              />
+                <Image
+                  src="/media/photo-11.webp"
+                  alt="Portret i Florent Pergjokaj"
+                  width={1050}
+                  height={1400}
+                  sizes="(max-width: 900px) 46vw, 180px"
+                  className="full-photo"
+                />
               <p>
                 Florent Pergjokaj
                 <span>Berber</span>
@@ -456,15 +494,7 @@ export function Site() {
           <div className="service-grid">
             {services.map((service, index) => (
               <article className="service-card" data-service key={service.name}>
-                <div className="service-media">
-                  <Image
-                    src={service.image}
-                    alt={service.alt}
-                    fill
-                    sizes="(max-width: 800px) 100vw, 50vw"
-                    className="cover"
-                  />
-                </div>
+                <ServiceMedia service={service} />
                 <div className="service-body">
                   <p className="service-index">0{index + 1}</p>
                   <h3>{service.name}</h3>
@@ -508,7 +538,25 @@ export function Site() {
               </li>
             </ol>
           </div>
-          <div className="craft-track" data-craft-track>
+          <div className="craft-gallery">
+            <button className="craft-arrow craft-arrow-prev" type="button" onClick={() => scrollGallery(-1)} aria-label="Fotot e mëparshme">
+              ‹
+            </button>
+            <div className="craft-track" data-craft-track>
+            {craftFrames.slice(0, 2).map((frame) => (
+              <figure className="craft-card" key={frame.src}>
+                <Image
+                  src={frame.src}
+                  alt={frame.alt}
+                  width={frame.width}
+                  height={frame.height}
+                  sizes="(max-width: 900px) 78vw, 360px"
+                  className="craft-photo"
+                  loading="eager"
+                />
+                <figcaption>{frame.caption}</figcaption>
+              </figure>
+            ))}
             <figure className="craft-video-card">
               <video
                 muted
@@ -523,19 +571,24 @@ export function Site() {
               </video>
               <figcaption>Në karrige</figcaption>
             </figure>
-            {craftFrames.map((frame) => (
+            {craftFrames.slice(2).map((frame) => (
               <figure className="craft-card" key={frame.src}>
                 <Image
                   src={frame.src}
                   alt={frame.alt}
-                  fill
-                  sizes="(max-width: 900px) 78vw, 28vw"
-                  className="cover"
-                  style={"objectPosition" in frame ? { objectPosition: frame.objectPosition } : undefined}
+                  width={frame.width}
+                  height={frame.height}
+                  sizes="(max-width: 900px) 78vw, 360px"
+                  className="craft-photo"
+                  loading="eager"
                 />
                 <figcaption>{frame.caption}</figcaption>
               </figure>
             ))}
+            </div>
+            <button className="craft-arrow craft-arrow-next" type="button" onClick={() => scrollGallery(1)} aria-label="Fotot e radhës">
+              ›
+            </button>
           </div>
         </section>
 
@@ -565,18 +618,20 @@ export function Site() {
               <Image
                 src="/media/photo-12.webp"
                 alt="Portret i Florent Pergjokaj në studio"
-                fill
+                width={1400}
+                height={1050}
                 sizes="(max-width: 900px) 70vw, 28vw"
-                className="cover"
+                className="full-photo"
               />
             </div>
             <div className="experience-inset" data-clip>
               <Image
                 src="/media/photo-14.webp"
                 alt="Florent Pergjokaj duke punuar me një klient"
-                fill
+                width={1600}
+                height={1600}
                 sizes="(max-width: 900px) 56vw, 22vw"
-                className="cover"
+                className="full-photo"
               />
             </div>
           </div>
@@ -666,6 +721,81 @@ export function Site() {
         <MessageCircle size={18} />
         <span>Rezervo</span>
       </WhatsAppLink>
+    </div>
+  );
+}
+
+function ServiceMedia({
+  service,
+}: {
+  service: (typeof services)[number];
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const mediaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const media = mediaRef.current;
+    if (!video || !media || !("video" in service) || !service.video) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const play = () => {
+      video.play().catch(() => undefined);
+    };
+    const stop = () => {
+      video.pause();
+    };
+
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    if (coarse) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) play();
+            else stop();
+          });
+        },
+        { threshold: 0.55 },
+      );
+      observer.observe(media);
+      return () => observer.disconnect();
+    }
+
+    media.addEventListener("mouseenter", play);
+    media.addEventListener("mouseleave", stop);
+    return () => {
+      media.removeEventListener("mouseenter", play);
+      media.removeEventListener("mouseleave", stop);
+    };
+  }, [service]);
+
+  const video = "video" in service ? service.video : undefined;
+  const poster = "poster" in service ? service.poster : undefined;
+  return (
+    <div className="service-media" ref={mediaRef}>
+      <Image
+        src={service.image}
+        alt={service.alt}
+        width={service.width}
+        height={service.height}
+        sizes="(max-width: 800px) 100vw, 50vw"
+        className="service-photo"
+      />
+      {video ? (
+        <video
+          ref={videoRef}
+          className="service-video"
+          muted
+          loop
+          playsInline
+          preload="none"
+          poster={poster}
+          aria-hidden="true"
+        >
+          <source src={video} type="video/mp4" />
+        </video>
+      ) : null}
     </div>
   );
 }
