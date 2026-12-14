@@ -421,18 +421,15 @@ export function Site() {
               Arti i kujdesit
             </p>
             <h1>
-              {HEADLINE.map((line, index) => (
+              {HEADLINE.map((line) => (
                 <span className="hero-line" data-hero-line key={line}>
-                  <span>
-                    {line}
-                    {index < HEADLINE.length - 1 ? " " : ""}
-                  </span>
+                  <span>{line}</span>
                 </span>
               ))}
             </h1>
             <p className="hero-support" data-hero-fade>
               Precizion, mjeshtëri dhe stil personal. Përjeto kujdesin me Florent
-              Pergjokaj në Barber Shop Flori, Klinë.
+              Pergjokaj në Barber Shop Flori.
             </p>
             <div className="hero-actions" data-hero-fade>
               <WhatsAppLink className="btn btn-gold" magnetic>
@@ -685,7 +682,6 @@ export function Site() {
           <div className="visit-copy">
             <p className="eyebrow">Vendndodhja</p>
             <h2>Barber Shop Flori</h2>
-            <p>Klinë</p>
             <a
               className="text-link"
               href="https://www.google.com/maps/search/?api=1&query=Barber+Shop+Flori"
