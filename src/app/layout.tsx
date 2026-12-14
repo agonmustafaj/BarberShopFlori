@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { siteVideos } from "@/lib/videos";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -25,33 +26,55 @@ const description =
 
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": "HairSalon",
-  name: "Barber Shop Flori",
-  url: siteUrl,
-  image: `${siteUrl}/opengraph-image.jpg`,
-  description,
-  telephone: "+38349852323",
-  founder: {
-    "@type": "Person",
-    name: "Florent Pergjokaj",
-  },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Klinë",
-    addressRegion: "Komuna e Klinës",
-    addressCountry: "XK",
-  },
-  areaServed: {
-    "@type": "City",
-    name: "Klinë",
-  },
-  sameAs: ["https://www.instagram.com/barbershop.flori/"],
-  hasMap: "https://www.google.com/maps/search/?api=1&query=Barber+Shop+Flori",
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 42.619091844371106,
-    longitude: 20.570667590050967,
-  },
+  "@graph": [
+    {
+      "@type": "HairSalon",
+      "@id": `${siteUrl}/#salon`,
+      name: "Barber Shop Flori",
+      url: siteUrl,
+      image: `${siteUrl}/opengraph-image.jpg`,
+      description,
+      telephone: "+38349852323",
+      founder: {
+        "@type": "Person",
+        name: "Florent Pergjokaj",
+      },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Klinë",
+        addressRegion: "Komuna e Klinës",
+        addressCountry: "XK",
+      },
+      areaServed: {
+        "@type": "City",
+        name: "Klinë",
+      },
+      sameAs: ["https://www.instagram.com/barbershop.flori/"],
+      hasMap: "https://www.google.com/maps/search/?api=1&query=Barber+Shop+Flori",
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 42.619091844371106,
+        longitude: 20.570667590050967,
+      },
+      video: siteVideos.map((video) => ({ "@id": `${siteUrl}/#${video.id}` })),
+    },
+    ...siteVideos.map((video) => ({
+      "@type": "VideoObject",
+      "@id": `${siteUrl}/#${video.id}`,
+      name: video.name,
+      description: video.description,
+      thumbnailUrl: `${siteUrl}${video.thumbnailUrl}`,
+      uploadDate: video.uploadDate,
+      contentUrl: `${siteUrl}${video.contentUrl}`,
+      embedUrl: siteUrl,
+      duration: `PT${video.durationSeconds}S`,
+      width: video.width,
+      height: video.height,
+      inLanguage: "sq",
+      isFamilyFriendly: true,
+      publisher: { "@id": `${siteUrl}/#salon` },
+    })),
+  ],
 };
 
 export const metadata: Metadata = {
