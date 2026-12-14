@@ -361,7 +361,7 @@ export function Site() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [viewerIndex, stepViewer]);
+  }, [viewerIndex]);
 
   return (
     <div ref={rootRef} className={ready ? "site is-ready" : "site"}>

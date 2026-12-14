@@ -1072,16 +1072,19 @@ h1 {
   right: 16px;
 }
 
+.viewer-prev,
+.viewer-next {
+  top: auto;
+  bottom: 18px;
+  transform: none;
+}
+
 .viewer-prev {
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+  left: 16px;
 }
 
 .viewer-next {
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 16px;
 }
 
 .viewer-zoom {
