@@ -475,6 +475,18 @@ h1 {
   object-fit: contain;
 }
 
+.service-media {
+  height: 220px;
+  cursor: pointer;
+}
+
+.service-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+
 .intro-copy h2,
 .section-head h2,
 .craft-intro h2,
@@ -499,7 +511,7 @@ h1 {
 }
 
 .intro-portrait img {
-  width: 132px;
+  width: 280px;
   height: auto;
   object-fit: contain;
 }
@@ -537,7 +549,7 @@ h1 {
 
 .service-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1fr 1fr;
   gap: 18px;
 }
 
@@ -553,7 +565,7 @@ h1 {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   opacity: 0;
   transition: opacity 0.35s ease;
 }
@@ -1117,6 +1129,27 @@ h1 {
 
   .intro-photo {
     min-height: 62vh;
+  }
+
+  .intro-portrait {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .intro-portrait img {
+    width: min(86vw, 320px);
+  }
+
+  .service-media {
+    height: 180px;
+  }
+
+  .service-body {
+    padding: 16px 16px 18px;
+  }
+
+  .service-body h3 {
+    font-size: 28px;
   }
 
   .service-card,

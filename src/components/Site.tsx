@@ -502,7 +502,7 @@ export function Site() {
           <div className="service-grid">
             {services.map((service, index) => (
               <article className="service-card" data-service key={service.name}>
-                <ServiceMedia service={service} />
+                <ServiceMedia service={service} onOpen={() => openViewer(service.image)} />
                 <div className="service-body">
                   <p className="service-index">0{index + 1}</p>
                   <h3>{service.name}</h3>
@@ -851,8 +851,10 @@ export function Site() {
 
 function ServiceMedia({
   service,
+  onOpen,
 }: {
   service: (typeof services)[number];
+  onOpen: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
@@ -897,7 +899,19 @@ function ServiceMedia({
   const video = "video" in service ? service.video : undefined;
   const poster = "poster" in service ? service.poster : undefined;
   return (
-    <div className="service-media" ref={mediaRef}>
+    <div
+      className="service-media"
+      ref={mediaRef}
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
+    >
       <Image
         src={service.image}
         alt={service.alt}
