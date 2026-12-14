@@ -432,7 +432,7 @@ export function Site() {
             </h1>
             <p className="hero-support" data-hero-fade>
               Precizion, mjeshtëri dhe stil personal. Përjeto kujdesin me Florent
-              Pergjokaj në Barber Shop Flori.
+              Pergjokaj në Barber Shop Flori, Klinë.
             </p>
             <div className="hero-actions" data-hero-fade>
               <WhatsAppLink className="btn btn-gold" magnetic>
