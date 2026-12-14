@@ -144,6 +144,23 @@ export const craftFrames = [
   },
 ] as const;
 
+export const craftVideos = [
+  {
+    kind: "video" as const,
+    src: "/media/craft-loop.mp4",
+    poster: "/media/craft-poster.jpg",
+    alt: "Prerje e përfunduar në karrigen e Barber Shop Flori",
+    caption: "Në karrige",
+  },
+  {
+    kind: "video" as const,
+    src: "/media/haircut-loop.mp4",
+    poster: "/media/haircut-poster.jpg",
+    alt: "Prerje në Barber Shop Flori",
+    caption: "Prerje",
+  },
+] as const;
+
 export const galleryGroups = [
   {
     id: "mullet",

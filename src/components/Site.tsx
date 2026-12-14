@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { galleryGroups, gallerySets, navLinks, services } from "@/lib/content";
+import { craftFrames, craftVideos, navLinks, services } from "@/lib/content";
 import { WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 
@@ -19,13 +19,11 @@ export function Site() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [ready, setReady] = useState(false);
-  const [galleryGroup, setGalleryGroup] = useState(0);
   const [craftDot, setCraftDot] = useState(0);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [viewerZoom, setViewerZoom] = useState(1);
   const [viewerPan, setViewerPan] = useState({ x: 0, y: 0 });
   const craftRowRef = useRef<HTMLDivElement>(null);
-  const galleryTouch = useRef<{ x: number; y: number } | null>(null);
   const viewerDrag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const viewerPinch = useRef<{ distance: number; zoom: number } | null>(null);
 
@@ -295,11 +293,9 @@ export function Site() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const craftCards = galleryGroups.flatMap((group) =>
-    group.items.map((item) => ({ group: group.label, item })),
-  );
-  const craftPages = Math.max(1, Math.ceil(craftCards.length / 5));
-  const activeGroup = gallerySets[galleryGroup];
+  const craftCards = craftVideos.map((item) => ({ group: item.caption, item }));
+  const craftPages = 1;
+  const galleryPhotos = craftFrames;
 
   const scrollCraft = (direction: -1 | 1) => {
     const row = craftRowRef.current;
@@ -307,16 +303,7 @@ export function Site() {
     row.scrollBy({ left: direction * row.clientWidth, behavior: "smooth" });
   };
 
-  const stepGallery = (direction: -1 | 1) => {
-    setGalleryGroup((current) => {
-      const next = current + direction;
-      if (next < 0) return gallerySets.length - 1;
-      if (next >= gallerySets.length) return 0;
-      return next;
-    });
-  };
-
-  const viewerItems = craftCards.map(({ item }) => item);
+  const viewerItems = [...galleryPhotos, ...craftVideos];
 
   const openViewer = (src: string) => {
     const index = viewerItems.findIndex((item) => item.src === src);
@@ -565,7 +552,7 @@ export function Site() {
             {craftCards.map(({ group, item }) => (
               <figure
                 className="craft-tile"
-                key={`${group}-${"kind" in item ? item.src : item.src}`}
+                key={item.src}
                 role="button"
                 tabIndex={0}
                 onClick={() => openViewer(item.src)}
@@ -576,27 +563,16 @@ export function Site() {
                   }
                 }}
               >
-                {"kind" in item ? (
-                  <video
-                    muted
-                    loop
-                    playsInline
-                    autoPlay
-                    poster={item.poster}
-                    aria-label={item.alt}
-                  >
-                    <source src={item.src} type="video/mp4" />
-                  </video>
-                ) : (
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    width={item.width}
-                    height={item.height}
-                    sizes="(max-width: 900px) 46vw, 18vw"
-                    loading="eager"
-                  />
-                )}
+                <video
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  poster={item.poster}
+                  aria-label={item.alt}
+                >
+                  <source src={item.src} type="video/mp4" />
+                </video>
                 <figcaption>{group}</figcaption>
               </figure>
             ))}
@@ -617,61 +593,34 @@ export function Site() {
             </h2>
             <p>
               Një përzgjedhje e punës sonë, ku mund të shihni detajet dhe stilin që na
-              dallon. Çdo grup është i një personi.
+              dallon.
             </p>
-            <p className="lookbook-person">{activeGroup.label}</p>
           </div>
-          <div
-            className={`look-collage look-collage-${activeGroup.items.length}`}
-            onPointerDown={(event) => {
-              galleryTouch.current = { x: event.clientX, y: event.clientY };
-            }}
-            onPointerUp={(event) => {
-              const start = galleryTouch.current;
-              galleryTouch.current = null;
-              if (!start) return;
-              const dx = event.clientX - start.x;
-              const dy = event.clientY - start.y;
-              if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy)) return;
-              stepGallery(dx < 0 ? 1 : -1);
-            }}
-          >
-            {activeGroup.items.map((entry) => {
-              const item = entry.item;
-              return (
-                <figure
-                  className="look-tile"
-                  key={`${entry.person}-${"kind" in item ? item.src : item.src}`}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => openViewer(item.src)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      openViewer(item.src);
-                    }
-                  }}
-                >
-                  {"kind" in item ? (
-                    <video muted loop playsInline autoPlay poster={item.poster} aria-label={item.alt}>
-                      <source src={item.src} type="video/mp4" />
-                    </video>
-                  ) : (
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      width={item.width}
-                      height={item.height}
-                      sizes="(max-width: 900px) 100vw, 42vw"
-                      loading="eager"
-                    />
-                  )}
-                </figure>
-              );
-            })}
-            <button className="look-next" type="button" onClick={() => stepGallery(1)} aria-label="Personi tjetër">
-              ›
-            </button>
+          <div className="look-collage">
+            {galleryPhotos.map((item) => (
+              <figure
+                className="look-tile"
+                key={item.src}
+                role="button"
+                tabIndex={0}
+                onClick={() => openViewer(item.src)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openViewer(item.src);
+                  }
+                }}
+              >
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  width={item.width}
+                  height={item.height}
+                  sizes="(max-width: 900px) 46vw, 28vw"
+                  loading="eager"
+                />
+              </figure>
+            ))}
           </div>
         </section>
 

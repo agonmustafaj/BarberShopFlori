@@ -702,7 +702,7 @@ h1 {
 .craft-row {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 32px) / 5);
+  grid-auto-columns: calc((100% - 8px) / 2);
   gap: 8px;
   width: auto;
   margin: 0 6vw;
@@ -726,7 +726,7 @@ h1 {
 }
 
 .craft-tile {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   scroll-snap-align: start;
 }
 
@@ -739,8 +739,9 @@ h1 {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 18%;
+  object-fit: contain;
+  object-position: center;
+  background: #0b0b0b;
 }
 
 .craft-tile figcaption {
@@ -809,47 +810,15 @@ h1 {
 .look-collage {
   position: relative;
   display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr;
-  grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.82fr);
-  gap: 8px;
-  height: min(72vh, 680px);
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  height: auto;
   min-height: 0;
-  touch-action: pan-y;
 }
 
 .look-tile {
   min-width: 0;
-  min-height: 0;
-}
-
-.look-tile:nth-child(1) {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-}
-
-.look-tile:nth-child(2) {
-  grid-column: 1;
-  grid-row: 3;
-}
-
-.look-tile:nth-child(3) {
-  grid-column: 2 / span 2;
-  grid-row: 1;
-}
-
-.look-tile:nth-child(4) {
-  grid-column: 2 / span 2;
-  grid-row: 2;
-}
-
-.look-tile:nth-child(5) {
-  grid-column: 2;
-  grid-row: 3;
-}
-
-.look-tile:nth-child(6) {
-  grid-column: 3;
-  grid-row: 3;
+  aspect-ratio: 3 / 4;
 }
 
 .look-next {
@@ -1187,27 +1156,8 @@ h1 {
     grid-template-rows: none;
   }
 
-  .look-tile,
-  .look-tile:nth-child(1),
-  .look-tile:nth-child(2),
-  .look-tile:nth-child(3),
-  .look-tile:nth-child(4),
-  .look-tile:nth-child(5),
-  .look-tile:nth-child(6) {
-    grid-column: auto;
-    grid-row: auto;
-    aspect-ratio: 4 / 5;
-  }
-
-  .look-tile:nth-child(1),
-  .look-tile:nth-child(6) {
-    grid-column: 1 / -1;
-    aspect-ratio: 16 / 10;
-  }
-
-  .look-tile:nth-child(1) img,
-  .look-tile:nth-child(1) video {
-    object-position: center 46%;
+  .look-tile {
+    aspect-ratio: 3 / 4;
   }
 
   .craft {
