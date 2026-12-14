@@ -21,8 +21,13 @@ export function Site() {
   const [ready, setReady] = useState(false);
   const [galleryGroup, setGalleryGroup] = useState(0);
   const [craftDot, setCraftDot] = useState(0);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const [viewerZoom, setViewerZoom] = useState(1);
+  const [viewerPan, setViewerPan] = useState({ x: 0, y: 0 });
   const craftRowRef = useRef<HTMLDivElement>(null);
   const galleryTouch = useRef<{ x: number; y: number } | null>(null);
+  const viewerDrag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const viewerPinch = useRef<{ distance: number; zoom: number } | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -283,8 +288,8 @@ export function Site() {
   }, []);
 
   useEffect(() => {
-    document.body.classList.toggle("is-locked", menuOpen);
-  }, [menuOpen]);
+    document.body.classList.toggle("is-locked", menuOpen || viewerIndex !== null);
+  }, [menuOpen, viewerIndex]);
 
   const scrollTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -310,6 +315,53 @@ export function Site() {
       return next;
     });
   };
+
+  const viewerItems = craftCards.map(({ item }) => item);
+
+  const openViewer = (src: string) => {
+    const index = viewerItems.findIndex((item) => item.src === src);
+    if (index < 0) return;
+    setViewerIndex(index);
+    setViewerZoom(1);
+    setViewerPan({ x: 0, y: 0 });
+  };
+
+  const closeViewer = () => {
+    setViewerIndex(null);
+    setViewerZoom(1);
+    setViewerPan({ x: 0, y: 0 });
+  };
+
+  const stepViewer = (direction: -1 | 1) => {
+    setViewerIndex((current) => {
+      if (current === null) return current;
+      const next = current + direction;
+      if (next < 0) return viewerItems.length - 1;
+      if (next >= viewerItems.length) return 0;
+      return next;
+    });
+    setViewerZoom(1);
+    setViewerPan({ x: 0, y: 0 });
+  };
+
+  const changeZoom = (direction: -1 | 1) => {
+    setViewerZoom((current) => {
+      const next = Math.min(3, Math.max(1, Number((current + direction * 0.5).toFixed(1))));
+      if (next === 1) setViewerPan({ x: 0, y: 0 });
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (viewerIndex === null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeViewer();
+      if (event.key === "ArrowRight") stepViewer(1);
+      if (event.key === "ArrowLeft") stepViewer(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [viewerIndex, stepViewer]);
 
   return (
     <div ref={rootRef} className={ready ? "site is-ready" : "site"}>
@@ -511,7 +563,19 @@ export function Site() {
             }}
           >
             {craftCards.map(({ group, item }) => (
-              <figure className="craft-tile" key={`${group}-${"kind" in item ? item.src : item.src}`}>
+              <figure
+                className="craft-tile"
+                key={`${group}-${"kind" in item ? item.src : item.src}`}
+                role="button"
+                tabIndex={0}
+                onClick={() => openViewer(item.src)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openViewer(item.src);
+                  }
+                }}
+              >
                 {"kind" in item ? (
                   <video
                     muted
@@ -575,7 +639,19 @@ export function Site() {
             {activeGroup.items.map((entry) => {
               const item = entry.item;
               return (
-                <figure className="look-tile" key={`${entry.person}-${"kind" in item ? item.src : item.src}`}>
+                <figure
+                  className="look-tile"
+                  key={`${entry.person}-${"kind" in item ? item.src : item.src}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openViewer(item.src)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      openViewer(item.src);
+                    }
+                  }}
+                >
                   {"kind" in item ? (
                     <video muted loop playsInline autoPlay poster={item.poster} aria-label={item.alt}>
                       <source src={item.src} type="video/mp4" />
@@ -728,6 +804,98 @@ export function Site() {
         <MessageCircle size={18} />
         <span>Rezervo</span>
       </WhatsAppLink>
+
+      {viewerIndex !== null ? (
+        <div className="photo-viewer" role="dialog" aria-modal="true" aria-label="Foto e plotë">
+          <button className="viewer-close" type="button" onClick={closeViewer} aria-label="Mbyll foton">
+            ×
+          </button>
+          <button className="viewer-prev" type="button" onClick={() => stepViewer(-1)} aria-label="Fotoja e mëparshme">
+            ‹
+          </button>
+          <div
+            className="viewer-stage"
+            onPointerDown={(event) => {
+              if (event.pointerType === "touch" && viewerPinch.current) return;
+              viewerDrag.current = {
+                x: event.clientX,
+                y: event.clientY,
+                panX: viewerPan.x,
+                panY: viewerPan.y,
+              };
+            }}
+            onPointerMove={(event) => {
+              const drag = viewerDrag.current;
+              if (!drag || viewerZoom === 1) return;
+              setViewerPan({
+                x: drag.panX + event.clientX - drag.x,
+                y: drag.panY + event.clientY - drag.y,
+              });
+            }}
+            onPointerUp={() => {
+              viewerDrag.current = null;
+            }}
+            onDoubleClick={() => {
+              setViewerZoom((current) => (current > 1 ? 1 : 2));
+              setViewerPan({ x: 0, y: 0 });
+            }}
+            onTouchStart={(event) => {
+              if (event.touches.length !== 2) return;
+              const dx = event.touches[0].clientX - event.touches[1].clientX;
+              const dy = event.touches[0].clientY - event.touches[1].clientY;
+              viewerPinch.current = { distance: Math.hypot(dx, dy), zoom: viewerZoom };
+            }}
+            onTouchMove={(event) => {
+              const pinch = viewerPinch.current;
+              if (!pinch || event.touches.length !== 2) return;
+              const dx = event.touches[0].clientX - event.touches[1].clientX;
+              const dy = event.touches[0].clientY - event.touches[1].clientY;
+              const next = Math.min(3, Math.max(1, pinch.zoom * (Math.hypot(dx, dy) / pinch.distance)));
+              setViewerZoom(Number(next.toFixed(2)));
+              if (next === 1) setViewerPan({ x: 0, y: 0 });
+            }}
+            onTouchEnd={() => {
+              viewerPinch.current = null;
+            }}
+          >
+            {"kind" in viewerItems[viewerIndex] ? (
+              <video
+                key={viewerItems[viewerIndex].src}
+                className="viewer-media"
+                muted
+                loop
+                playsInline
+                autoPlay
+                controls
+                poster={viewerItems[viewerIndex].poster}
+                style={{ transform: `translate(${viewerPan.x}px, ${viewerPan.y}px) scale(${viewerZoom})` }}
+              >
+                <source src={viewerItems[viewerIndex].src} type="video/mp4" />
+              </video>
+            ) : (
+              // Full photo, including the parts the gallery cards crop.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                className="viewer-media"
+                src={viewerItems[viewerIndex].src}
+                alt={viewerItems[viewerIndex].alt}
+                style={{ transform: `translate(${viewerPan.x}px, ${viewerPan.y}px) scale(${viewerZoom})` }}
+              />
+            )}
+          </div>
+          <button className="viewer-next" type="button" onClick={() => stepViewer(1)} aria-label="Fotoja e radhës">
+            ›
+          </button>
+          <div className="viewer-zoom">
+            <button type="button" onClick={() => changeZoom(-1)} aria-label="Zvogëlo">
+              −
+            </button>
+            <button type="button" onClick={() => changeZoom(1)} aria-label="Zmadho">
+              +
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
