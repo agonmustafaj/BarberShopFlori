@@ -93,4 +93,5 @@ export const navLinks = [
   { href: "#craft", label: "Mjeshtria" },
   { href: "#experience", label: "Përvoja" },
   { href: "#book", label: "Rezervo" },
+  { href: "#visit", label: "Harta" },
 ] as const;

@@ -314,29 +314,23 @@ export function Site() {
 
       <div className="preloader" data-preloader>
         <p className="preloader-kicker">Barber Shop Flori</p>
-        <Image
-          className="preloader-logo"
-          src="/media/logo.webp"
-          alt=""
-          width={210}
-          height={302}
-          preload
-          data-logo
-        />
+        <div className="preloader-logo" data-logo>
+          <Image
+            src="/media/logo-clear.webp"
+            alt="Barbershop Flori"
+            width={210}
+            height={302}
+            preload
+          />
+        </div>
         <span className="preloader-line" data-preload-line />
       </div>
 
       <div className="cursor" data-cursor aria-hidden="true" />
 
       <header className={scrolled || menuOpen ? "nav is-solid" : "nav"}>
-        <a className="brand-logo" href="#top" aria-label="Barber Shop Flori, kthehu në krye">
-          <Image
-            src="/media/logo.webp"
-            alt="Barbershop Flori"
-            width={72}
-            height={104}
-            preload
-          />
+        <a className="wordmark" href="#top" aria-label="Barber Shop Flori, kthehu në krye">
+          FLORI
         </a>
         <nav className="nav-links" aria-label="Kryesore">
           {navLinks.map((link) => (
@@ -485,12 +479,34 @@ export function Site() {
 
         <section className="craft" id="craft" data-craft>
           <div className="craft-intro">
-            <p className="eyebrow">Mjeshtria</p>
-            <h2>Precizion në çdo detaj.</h2>
-            <p>
-              Florent Pergjokaj punon me vëmendje të afërt te forma, fade dhe përfundimi.
-              Fotografitë më poshtë janë nga karrigia.
-            </p>
+            <div className="craft-copy">
+              <p className="eyebrow">Mjeshtria</p>
+              <h2>
+                Dora ndalet
+                <span>te detaji.</span>
+              </h2>
+              <p>
+                Florent Pergjokaj e ndjek formën, fade-in dhe përfundimin derisa prerja të
+                qëndrojë e qetë. Pamjet më poshtë janë nga karrigia.
+              </p>
+            </div>
+            <ol className="craft-notes">
+              <li>
+                <span>01</span>
+                <strong>Forma</strong>
+                <em>Linja e prerjes, e ndjekur nga afër.</em>
+              </li>
+              <li>
+                <span>02</span>
+                <strong>Fade</strong>
+                <em>Kalimi, i pastër dhe i barabartë.</em>
+              </li>
+              <li>
+                <span>03</span>
+                <strong>Përfundimi</strong>
+                <em>Pamja e fundit, para se klienti të ngrihet.</em>
+              </li>
+            </ol>
           </div>
           <div className="craft-track" data-craft-track>
             <figure className="craft-video-card">
@@ -588,23 +604,54 @@ export function Site() {
             </WhatsAppLink>
           </div>
         </section>
+
+        <section className="visit" id="visit">
+          <div className="visit-copy">
+            <p className="eyebrow">Vendndodhja</p>
+            <h2>Barber Shop Flori</h2>
+            <a
+              className="text-link"
+              href="https://www.google.com/maps/search/?api=1&query=Barber+Shop+Flori"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Hape në Google Maps
+            </a>
+          </div>
+          <div className="visit-map">
+            <iframe
+              title="Harta e Barber Shop Flori"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2935.9935947663907!2d20.570667590050967!3d42.619091844371106!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x13530f00069c4bad%3A0xd7e91c3de0892475!2sBarber%20Shop%20Flori!5e0!3m2!1sen!2s!4v1797249744829!5m2!1sen!2s"
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+        </section>
       </main>
 
       <footer className="footer">
         <div>
           <Image
             className="footer-logo"
-            src="/media/logo.webp"
+            src="/media/logo-clear.webp"
             alt="Barbershop Flori"
-            width={108}
-            height={155}
+            width={132}
+            height={190}
           />
           <p>Barber Shop Flori</p>
           <p>Florent Pergjokaj</p>
         </div>
         <div>
           <WhatsAppLink className="text-link">WhatsApp {WHATSAPP_DISPLAY}</WhatsAppLink>
-          <p className="placeholder">Lidhja e Instagramit do të konfirmohet</p>
+          <a
+            className="text-link footer-social"
+            href="https://www.instagram.com/barbershop.flori/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram
+          </a>
         </div>
         <div className="footer-end">
           <p>© 2026 Barber Shop Flori</p>
