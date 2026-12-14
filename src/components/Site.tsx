@@ -297,12 +297,6 @@ export function Site() {
   const craftPages = 1;
   const galleryPhotos = craftFrames;
 
-  const scrollCraft = (direction: -1 | 1) => {
-    const row = craftRowRef.current;
-    if (!row) return;
-    row.scrollBy({ left: direction * row.clientWidth, behavior: "smooth" });
-  };
-
   const viewerItems = [...galleryPhotos, ...craftVideos];
 
   const openViewer = (src: string) => {
@@ -502,7 +496,7 @@ export function Site() {
           <div className="service-grid">
             {services.map((service, index) => (
               <article className="service-card" data-service key={service.name}>
-                <ServiceMedia service={service} onOpen={() => openViewer(service.image)} />
+                <ServiceMedia service={service} index={index} onOpen={() => openViewer(service.image)} />
                 <div className="service-body">
                   <p className="service-index">0{index + 1}</p>
                   <h3>{service.name}</h3>
@@ -529,14 +523,6 @@ export function Site() {
                 Nga fade klasike te stilet më moderne, çdo prerje realizohet me precizion
                 dhe përkushtim.
               </p>
-              <div className="craft-arrows">
-                <button type="button" onClick={() => scrollCraft(-1)} aria-label="Prerjet e mëparshme">
-                  ‹
-                </button>
-                <button type="button" onClick={() => scrollCraft(1)} aria-label="Prerjet e radhës">
-                  ›
-                </button>
-              </div>
             </div>
           </div>
           <div
@@ -851,9 +837,11 @@ export function Site() {
 
 function ServiceMedia({
   service,
+  index,
   onOpen,
 }: {
   service: (typeof services)[number];
+  index: number;
   onOpen: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -918,7 +906,7 @@ function ServiceMedia({
         width={service.width}
         height={service.height}
         sizes="(max-width: 800px) 100vw, 50vw"
-        className="service-photo"
+        className={`service-photo service-photo-${index + 1}`}
       />
       {video ? (
         <video
