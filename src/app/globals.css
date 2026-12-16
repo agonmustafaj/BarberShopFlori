@@ -996,6 +996,13 @@ h1 {
   display: inline-block;
 }
 
+.footer-arbk {
+  max-width: 100%;
+  text-transform: none;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+}
+
 .footer p,
 .placeholder {
   color: rgba(233, 226, 214, 0.74);

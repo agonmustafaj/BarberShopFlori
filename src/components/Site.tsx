@@ -725,6 +725,14 @@ export function Site() {
           >
             Instagram
           </a>
+          <a
+            className="text-link footer-arbk"
+            href="https://arbk.org/biz/florent-pergjokaj-bi/"
+            target="_blank"
+            rel="noopener"
+          >
+            BARBER SHOP FLORI në ARBK Open
+          </a>
         </div>
         <div className="footer-end">
           <p>© 2026 Barber Shop Flori</p>
